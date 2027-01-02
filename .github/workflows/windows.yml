@@ -1,0 +1,14 @@
+name: windows
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tar -xf browser.zip
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - run: npx -y @electron/packager@18.3.6 . Chromo --platform=win32 --arch=x64 --electron-version=38.2.0 --out=out
+        working-directory: desktop
+      - uses: actions/upload-artifact@v4
+        with: {name: windows, path: desktop/out/Chromo-win32-x64}
