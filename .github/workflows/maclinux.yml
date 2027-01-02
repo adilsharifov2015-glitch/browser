@@ -1,0 +1,28 @@
+name: maclinux
+on: [push, workflow_dispatch]
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o browser.zip
+      - run: |
+          cd desktop
+          for a in arm64 x64; do
+            npx -y @electron/packager@18.3.6 . Chromo --platform=darwin --arch=$a --electron-version=38.2.0 --out=out
+            codesign --force --deep -s - out/Chromo-darwin-$a/Chromo.app
+            ditto -c -k --keepParent out/Chromo-darwin-$a/Chromo.app Chromo-mac-$a.zip
+          done
+      - uses: actions/upload-artifact@v4
+        with: {name: mac, path: desktop/Chromo-mac-*.zip}
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o browser.zip
+      - run: |
+          cd desktop
+          npx -y @electron/packager@18.3.6 . Chromo --platform=linux --arch=x64 --electron-version=38.2.0 --out=out
+          tar -czf Chromo-linux.tar.gz -C out Chromo-linux-x64
+      - uses: actions/upload-artifact@v4
+        with: {name: linux, path: desktop/Chromo-linux.tar.gz}
